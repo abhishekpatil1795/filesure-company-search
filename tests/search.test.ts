@@ -113,3 +113,35 @@ test('capital units', () => {
   assert.equal(capital(4000000), '₹40 lakh')
   assert.equal(capital(46700000), '₹4.67 crore')
 })
+
+const foods = 'Sahyadriya Foods'
+function sameResults(query: string, clean: string) {
+  test('same results for ' + query, () => {
+    const ids = (text: string) => find(text).map((hit) => hit.row.company_number)
+    assert.ok(ids(clean).length)
+    assert.deepEqual(ids(query), ids(clean))
+  })
+}
+sameResults(foods + ' Private Limted', foods + ' Private Limited')
+sameResults(foods + ' Privte Limted', foods + ' Private Limited')
+sameResults(foods + ' Priv', foods + ' Private')
+sameResults(foods + ' (P) Ltd', foods + ' Private Limited')
+sameResults(foods + ' P Ltd', foods + ' Private Limited')
+sameResults('U77625-KA1992-PTC100548', cin)
+sameResults('CIN: ' + cin, cin)
+sameResults(cin + '.', cin)
+for (const extra of ['Gujarat', '2001', 'Uttar Pradesh']) {
+  sameResults(foods + ' ' + extra, foods)
+}
+test('a state or year alone never triggers a fallback to all names', () => {
+  assert.equal(find('Gujarat').length, 0)
+  assert.ok(find('2001').every((h) => h.field === 'company_number'))
+  assert.equal(find(foods + ' bananas').length, 0)
+})
+sameResults('Parvatiya Trading Co', 'Parvatiya Trading')
+sameResults('Sahyadriya Food Company', 'Sahyadriya Foods')
+test('CIN fragments require a digit even if they match many identifiers', () => {
+  assert.equal(find('ptc').length, 0)
+  assert.equal(find('PLC').length, 0)
+  assert.ok(find('PTC100').some((hit) => hit.row.company_number === cin))
+})

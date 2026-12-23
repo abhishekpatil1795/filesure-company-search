@@ -3,7 +3,14 @@ import type { Company } from './data.ts'
 export const queryLimit = 120
 type Span = [number, number]
 type Field = 'name' | 'old_name' | 'company_number'
-export type Hit = { row: Company; field: Field; marks: Span[]; score: number; fuzzy: boolean }
+export type Hit = {
+  row: Company
+  field: Field
+  marks: Span[]
+  score: number
+  fuzzy: boolean
+  ignored?: { text: string; state?: string }
+}
 
 function normalize(text: string) {
   const tokens = Array.from(text.matchAll(/[\p{L}\p{N}]+/gu), (m) => {
@@ -143,14 +150,54 @@ function nameHit(q: Name, n: Name, row: Company, field: 'name' | 'old_name'): Hi
   }
 }
 
+// Only correct legal words in the suffix, keeping the registered text and offsets intact.
+function normalizeQuery(input: string) {
+  const words = input.replace(/(private|pvt)?(limited|ltd)\b/gi, ' $1 $2')
+  const parts = words.toLowerCase().split(/([^\p{L}\p{N}]+)/u)
+  for (let i = parts.length - 1; i >= 0; i -= 2) {
+    const word = parts[i]
+    if (!word || word === 'ltd' || word === 'pvt') continue
+    if (word.length >= 6 && editDistance(word, 'limited') <= 1) parts[i] = 'limited'
+    else if (word.length >= 6 && editDistance(word, 'private') <= 1) parts[i] = 'private'
+    else if (word.length >= 3 && 'private'.startsWith(word)) parts[i] = 'private'
+    else if (word === 'p' && ['limited', 'ltd'].includes(parts[i + 2])) parts[i] = 'private'
+    else if (i > 0 && (word === 'co' || word === 'company')) parts[i] = ''
+    else break
+  }
+  return normalize(parts.join(''))
+}
+
 export function search(index: ReturnType<typeof indexCompanies>, input: string): Hit[] {
   if (input.length > queryLimit) return []
+  const hits = match(index, input)
+  if (hits.length) return hits
+
+  // Only relax a failed name query for an explicit state or a trailing year.
+  const text = input.trim().replace(/\s+/g, ' ')
+  const lower = text.toLowerCase()
+  const year = text.match(/\s(\d{4})$/)?.[1]
+  const state = year
+    ? undefined
+    : index.find(({ row }) => lower.endsWith(' ' + row.state.toLowerCase()))?.row.state
+  const extra = year ?? state
+  if (!extra) return []
+  const name = text.slice(0, -extra.length).trim()
+  if (!/\p{L}/u.test(name) || /\d/.test(name)) return []
+  const ignored = { text: text.slice(-extra.length), state }
+  return match(index, name).map((hit) => ({ ...hit, ignored }))
+}
+
+function match(index: ReturnType<typeof indexCompanies>, input: string): Hit[] {
   if (!input.trim())
     return index.map(({ row }) => ({ row, score: 0, field: 'name', marks: [], fuzzy: false }))
-  const q = normalize(input.replace(/(private|pvt)?(limited|ltd)\b/gi, ' $1 $2'))
+  const q = normalizeQuery(input)
   if (!q.joined) return []
-  const id = input.toUpperCase().replace(/\s/g, '')
-  const tryNumber = /^[A-Z0-9]+$/.test(id) && (/\d/.test(id) || id.length >= 2)
+  const id = input
+    .toUpperCase()
+    .replace(/^\s*CIN\s*:\s*/, '')
+    .replace(/[\s-]/g, '')
+    .replace(/\.$/, '')
+  const tryNumber = /^[A-Z0-9]+$/.test(id) && /\d/.test(id)
   const hits: Hit[] = []
   for (const { row, name, old_name } of index) {
     const at = tryNumber ? row.company_number.indexOf(id) : -1
@@ -158,7 +205,7 @@ export function search(index: ReturnType<typeof indexCompanies>, input: string):
       hits.push({
         row,
         field: 'company_number',
-        score: id.length === 21 ? 6000 : /\d/.test(id) ? 3500 : 500,
+        score: id.length === 21 ? 6000 : 3500,
         marks: [[at, at + id.length]],
         fuzzy: false,
       })

@@ -307,6 +307,7 @@ function Results({
   const { q, state, status } = params
   useEffect(() => setLimit(batch), [q, state, status])
   const n = visible.length
+  const ignored = hits[0]?.ignored
   const twins = q.trim() && new Set(visible.map((hit) => hit.row.name)).size < n
   const reset = () => update({ state: '', status: '' }, true)
   return (
@@ -325,6 +326,19 @@ function Results({
           <Filter field="status" values={statuses} {...{ params, update, hits }} />
         </div>
       </div>
+      {ignored && (
+        <div className="hint" role="status">
+          <Info size={16} />
+          <span>
+            Ignoring “{ignored.text}” in the company name.
+            {ignored.state && ignored.state !== state && (
+              <button className="reset" onClick={() => update({ state: ignored.state }, true)}>
+                Filter by {ignored.state}
+              </button>
+            )}
+          </span>
+        </div>
+      )}
       {n ? (
         <>
           {twins && (

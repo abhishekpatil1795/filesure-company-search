@@ -148,3 +148,18 @@ for (const width of [360, 900, 1366]) {
     await context.close()
   })
 }
+
+test('state and year are explained before any optional filtering', async ({ page }) => {
+  await page.goto('/?q=Sahyadriya+Foods+Gujarat')
+  await expect(page.getByText(/Ignoring “Gujarat”/)).toBeVisible()
+  await expect(page.locator('.record')).toHaveCount(5)
+  await page.getByRole('button', { name: 'Filter by Gujarat' }).click()
+  await expect(page.locator('.cin > span')).toHaveText([
+    'U72407GJ2001PTC178775',
+    'U34473GJ1999PLC149457',
+  ])
+  await expect(page.getByLabel('Filter by state')).toHaveValue('Gujarat')
+  await page.goto('/?q=Sahyadriya+Foods+2001')
+  await expect(page.getByText(/Ignoring “2001”/)).toBeVisible()
+  await expect(page.locator('.record')).toHaveCount(5)
+})
