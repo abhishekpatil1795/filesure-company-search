@@ -204,6 +204,8 @@ input::placeholder {
   margin: 8px 0 16px;
 }
 .notice button {
+  overflow-wrap: anywhere;
+  max-width: 100%;
   color: var(--strong);
   margin: auto;
 }

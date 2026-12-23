@@ -190,3 +190,17 @@ test('two complete records fit on a small phone, including a shared name', async
   await expect(page.locator('.namesakes time strong')).toHaveText(['1993', '1992'])
   await expect(page.locator('.company-icon, .skyline')).toHaveCount(0)
 })
+test('one-tap recovery is specific to the unsuccessful query', async ({ page }) => {
+  await page.goto('/')
+  const input = page.getByRole('textbox')
+  for (const [q, action, expected] of [
+    ['U99999XX1992PTC100548', 'Search for 100548', '100548'],
+    ['Parvatiya Trading Supplies', 'Search for Parvatiya Trading', 'Parvatiya Trading'],
+    ['Sahyadxxxx', 'Search for Sahy', 'Sahy'],
+  ]) {
+    await input.fill(q)
+    await page.getByRole('button', { name: action, exact: true }).click()
+    await expect(input).toHaveValue(expected)
+    await expect(page.locator('.record').first()).toBeVisible()
+  }
+})

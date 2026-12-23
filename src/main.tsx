@@ -305,6 +305,34 @@ function Filter({
 }
 const countLabel = (n: number) => n + (n === 1 ? ' company' : ' companies')
 const batch = 20
+function NoMatches({ query, update }: { query: string; update: Update }) {
+  const words = query.trim().split(/\s+/)
+  const digits = query.match(/\d+/g)?.at(-1)
+  let advice = 'Enter a name or a company number containing digits.'
+  let retry = ''
+  if (digits) {
+    advice = 'Check the digits against the registration document or try the last few digits.'
+    retry = digits.slice(-6)
+    if (retry === query.trim()) retry = digits.length > 4 ? digits.slice(-4) : ''
+  } else if (words.length > 1) {
+    advice = 'Try the company name without the last word. You can filter by state afterwards.'
+    retry = words.slice(0, -1).join(' ')
+  } else if (/[a-z]/i.test(query)) {
+    advice = 'Check the spelling or try the first few letters of the name.'
+    if (words[0].length > 2) retry = words[0].slice(0, Math.min(4, words[0].length - 1))
+  }
+  return (
+    <>
+      <h2>No companies found</h2>
+      <p>{advice}</p>
+      {retry && <button onClick={() => update({ q: retry }, true)}>Search for {retry}</button>}
+      <button onClick={() => update({ q: '', state: '', status: '' }, true)}>
+        Try another search
+      </button>
+    </>
+  )
+}
+
 function Results({
   hits,
   visible,
@@ -386,13 +414,7 @@ function Results({
               <button onClick={reset}>Remove filters</button>
             </>
           ) : (
-            <>
-              <h2>No companies found</h2>
-              <p>Try fewer words, a former name or part of the CIN. Leave out “Pvt Ltd”.</p>
-              <button onClick={() => update({ q: '', state: '', status: '' }, true)}>
-                Try another search
-              </button>
-            </>
+            <NoMatches query={q} update={update} />
           )}
         </div>
       )}
