@@ -63,6 +63,16 @@ function matchWords(need:Token[],available:Token[]):Quality|null{
  return best
 }
 
+function joinedWords(text:string,available:Token[]):Span[]|null{
+ if(!text)return []
+ for(const t of available){
+  if(!text.startsWith(t.word))continue
+  const rest=joinedWords(text.slice(t.word.length),available.filter(other=>other!==t))
+  if(rest)return [span(t),...rest]
+ }
+ return null
+}
+
 function quality(q:Name,n:Name):Quality|null{
  if(!n.joined)return null
  if(q.joined===n.joined)return {rank:4,marks:n.core.map(span),cost:0}
@@ -78,6 +88,8 @@ function quality(q:Name,n:Name):Quality|null{
  }
  const words=matchWords(q.core,n.core)
  if(words)return words
+ const reordered=joinedWords(q.joined,n.core)
+ if(reordered)return {rank:2,cost:0,marks:reordered}
  // A joined query may contain a typo across a word boundary.
  if(q.core.length===1 && n.core.length>1){
   const cost=typoCost(q.joined,n.joined)
@@ -100,7 +112,7 @@ function nameHit(q:Name,n:Name,row:Company,field:'name'|'old_name'):Hit|null{
 export function search(index:ReturnType<typeof indexCompanies>,input:string):Hit[]{
  if(input.length>queryLimit)return []
  if(!input.trim())return index.map(({row})=>({row,score:0,field:'name',marks:[],fuzzy:false}))
- const q=normalize(input)
+ const q=normalize(input.replace(/(private|pvt)?(limited|ltd)\b/gi,' $1 $2'))
  if(!q.joined)return []
  const id=input.toUpperCase().replace(/\s/g,'')
  const tryNumber=/^[A-Z0-9]+$/.test(id) && (/\d/.test(id) || id.length>=2)

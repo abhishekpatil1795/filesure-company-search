@@ -56,6 +56,11 @@ test('CIN substring is literal, space and case insensitive',()=>{
 for(const query of ['parvtiya','parvattiya','parvatxya','parvatiay','trading parvatiya','parvatiyatrading','parvatiya tra','parvatiya trading private limited']){
  test('recover '+query,()=>assert.ok(find(query).some(h=>h.row.name===twin)))
 }
+test('joined words still work with suffixes or in reverse order',()=>{
+ for(const query of ['parvatiyatradingpvtltd','ParvatiyaTradingPrivateLimited','tradingparvatiya','parvatiya-trading pvtltd']){
+  assert.equal(find(query)[0]?.row.name,twin,query)
+ }
+})
 test('unusual spellings, swapped letters and fuzzy labels',()=>{
  assert.equal(editDistance('abc','acb'),1)
  assert.equal(find('Sahyadrya Foods')[0].fuzzy,true)
