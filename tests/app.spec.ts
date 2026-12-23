@@ -163,3 +163,30 @@ test('state and year are explained before any optional filtering', async ({ page
   await expect(page.getByText(/Ignoring “2001”/)).toBeVisible()
   await expect(page.locator('.record')).toHaveCount(5)
 })
+
+test('two complete records fit on a small phone, including a shared name', async ({ browser }) => {
+  const page = await browser.newPage({
+    viewport: { width: 360, height: 740 },
+    isMobile: true,
+    hasTouch: true,
+  })
+  await page.goto('/')
+  await expect(page.getByText('Demo data', { exact: true })).toBeVisible()
+  for (const q of ['Parvatiya Trading', 'Indrayani Steels Limited', 'Sahyadriya Foods Gujarat']) {
+    await page.getByRole('textbox').fill(q)
+    await page.evaluate(() => document.fonts.ready)
+    await expect(page.locator('.record').nth(1)).toBeInViewport({ ratio: 1 })
+    await expect(page.getByText('Demo data', { exact: true })).toBeVisible()
+    expect(
+      await page
+        .locator('.copy')
+        .first()
+        .evaluate((el) => el.clientHeight),
+    ).toBeGreaterThanOrEqual(44)
+  }
+  await page.goto('/?q=Parvatiya+Trading&state=Karnataka')
+  await expect(page.locator('.namesakes .record')).toHaveCount(2)
+  await expect(page.locator('.namesakes h3')).toHaveCount(1)
+  await expect(page.locator('.namesakes time strong')).toHaveText(['1993', '1992'])
+  await expect(page.locator('.company-icon, .skyline')).toHaveCount(0)
+})

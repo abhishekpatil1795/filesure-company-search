@@ -357,15 +357,6 @@ ul {
 .identity > div {
   min-width: 0;
 }
-.company-icon {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  flex: none;
-  border-radius: 11px;
-  margin-top: 3px;
-}
 h3 {
   font-weight: 610;
   font-size: 16px;
@@ -373,8 +364,8 @@ h3 {
   line-height: 1.4;
 }
 .cin {
-  font: 13px/1.4 var(--mono);
-  color: var(--muted);
+  font: 600 15px/1.4 var(--mono);
+  color: var(--ink);
   margin-top: 2px;
   gap: 2px;
   overflow-wrap: anywhere;
@@ -383,8 +374,9 @@ h3 {
   user-select: all;
 }
 .copy {
-  width: 28px;
-  min-height: 27px;
+  width: 44px;
+  min-height: 44px;
+  color: var(--strong);
   position: relative;
   flex: none;
 }
@@ -479,10 +471,6 @@ footer {
   .identity {
     gap: 10px;
   }
-  .company-icon {
-    width: 36px;
-    height: 36px;
-  }
 }
 @media (max-width: 870px) {
   .wrap {
@@ -516,7 +504,7 @@ footer {
     color: var(--muted);
     margin-bottom: 3px;
   }
-  .record:first-child {
+  .directory > ul > .record:first-child {
     border-top: none;
   }
 }
@@ -551,9 +539,6 @@ footer {
   .identity {
     padding: 0;
   }
-  .company-icon {
-    display: none;
-  }
   .badge {
     position: static;
     grid-column: 1/-1;
@@ -570,14 +555,6 @@ footer {
   }
   .datum > span {
     font-size: 11.5px;
-  }
-  .cin {
-    font-size: 13px;
-    margin-top: 0;
-  }
-  .copy {
-    width: 34px;
-    min-height: 34px;
   }
   .cin .feedback {
     right: -25px;
@@ -602,31 +579,86 @@ footer {
   outline-offset: 3px;
   border-radius: 4px;
 }
-@media (max-width: 640px) {
+.group-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  padding: 12px 24px;
+  border-top: 1px solid var(--border);
+  background: var(--light);
+}
+.group-title span {
+  font-size: 13px;
+  color: var(--strong);
+  font-weight: 540;
+}
+.namesakes .record {
+  min-height: 0;
+  padding-block: 9px;
+}
+.namesakes .badge + .datum {
+  font-weight: 600;
+}
+@media (max-width: 720px) {
+  .brand {
+    gap: 9px;
+  }
   .brand span {
+    padding-left: 9px;
+    font-size: 12px;
+  }
+  .top img {
+    width: 94px;
+  }
+  nav {
+    gap: 6px;
+  }
+  nav button {
+    min-width: 40px;
+    min-height: 40px;
+  }
+  .tips-label {
     display: none;
   }
-}
-.skyline {
-  display: block;
-  position: absolute;
-  bottom: 2px;
-  right: 1%;
-  width: 45%;
-  max-height: 100%;
-  color: var(--art);
-  stroke-width: 1.05;
-  opacity: 0.83;
-  pointer-events: none;
-}
-@media (max-width: 960px) {
-  .skyline {
-    width: 40%;
+  .searching .intro {
+    padding: 12px 0 10px;
   }
-}
-@media (max-width: 825px) {
-  .skyline {
+  .searching h1 {
+    font-size: 21px;
+    letter-spacing: -0.5px;
+  }
+  .searching .intro p {
     display: none;
+  }
+  .searching form {
+    margin-bottom: 16px;
+  }
+  .searching h2 {
+    font-size: 18px;
+  }
+  .searching .hint {
+    margin-bottom: 10px;
+    font-size: 13px;
+  }
+  .group-title {
+    padding: 10px 14px;
+  }
+  .directory > ul > .namesakes:first-child .group-title {
+    border-radius: var(--corner) var(--corner) 0 0;
+    border-top: 0;
+  }
+  .record {
+    padding-block: 12px;
+    row-gap: 6px;
+  }
+  .cin {
+    margin-top: 0;
+    gap: 6px;
+  }
+  .namesakes .record {
+    padding-block: 6px 12px;
   }
 }
 form {
@@ -723,9 +755,6 @@ form {
   }
 }
 @media (max-width: 980px) {
-  .intro p {
-    max-width: 50%;
-  }
   .examples {
     grid-template-columns: 1fr;
     gap: 10px;
@@ -746,11 +775,6 @@ form {
   }
   form {
     margin-bottom: 26px;
-  }
-}
-@media (max-width: 825px) {
-  .intro p {
-    max-width: none;
   }
 }
 @media (max-width: 420px) {

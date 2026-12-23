@@ -1,4 +1,3 @@
-import { Skyline } from './Skyline.tsx'
 import { ArrowRight, ArrowUpLeft, History, SpellCheck, Hash, Info } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -18,15 +17,6 @@ import {
   Activity,
   SearchX,
   Building2,
-  Factory,
-  Boxes,
-  Wheat,
-  Truck,
-  Stethoscope,
-  Cpu,
-  FlaskConical,
-  Zap,
-  Shirt,
 } from 'lucide-react'
 import { parseCompanies, capital, dateLabel, statuses } from './data.ts'
 import { indexCompanies, queryLimit, search, type Hit } from './search.ts'
@@ -100,7 +90,7 @@ function CopyButton({ cin }: { cin?: string }) {
       title={cin ? 'Copy CIN' : 'Copy search link'}
       onClick={copy}
     >
-      <Icon size={cin ? 15 : 17} />
+      <Icon size={cin ? 19 : 17} />
       {!cin && <span>Share search</span>}
       <span className="feedback" role="status">
         {message}
@@ -119,9 +109,9 @@ function Header({ showShare }: { showShare: boolean }) {
           <span>Demo data</span>
         </div>
         <nav aria-label="Search tools">
-          <button onClick={() => dialog.current?.showModal()}>
+          <button aria-label="Search tips" onClick={() => dialog.current?.showModal()}>
             <CircleHelp size={17} />
-            Search tips
+            <span className="tips-label">Search tips</span>
           </button>
           {showShare && <CopyButton />}
         </nav>
@@ -142,7 +132,8 @@ function Header({ showShare }: { showShare: boolean }) {
           </p>
           <p>
             <b>Compare company numbers.</b> Two companies can share a name and state. Check the full
-            Corporate Identity Number (CIN) and incorporation date. A partial number also works.
+            Corporate Identity Number (CIN) and incorporation date. A partial number must include a
+            digit.
           </p>
           <p>
             These 600 records are fictional. Share search copies the query and filters in a link.
@@ -170,24 +161,6 @@ const statusInfo = {
   'Under Liquidation': [TriangleAlert, 'orange'],
 } as const
 
-function CompanyIcon({ name }: { name: string }) {
-  const [Icon, color] = Object.entries({
-    Textiles: [Shirt, 'purple'],
-    Infra: [Building2, 'blue'],
-    Trading: [Boxes, 'orange'],
-    Agro: [Wheat, 'green'],
-    Logistics: [Truck, 'blue'],
-    Healthcare: [Stethoscope, 'green'],
-    Software: [Cpu, 'purple'],
-    Chemicals: [FlaskConical, 'blue'],
-    Electricals: [Zap, 'orange'],
-  } as const).find(([word]) => name.includes(word))?.[1] ?? [Factory, 'purple']
-  return (
-    <span aria-hidden="true" className={'company-icon ' + color}>
-      <Icon size={21} />
-    </span>
-  )
-}
 function highlight(hit: Hit, field: Hit['field']) {
   const text = hit.row[field]
   if (field !== hit.field) return text
@@ -209,15 +182,15 @@ function highlight(hit: Hit, field: Hit['field']) {
     </>
   )
 }
-function RecordRow({ hit }: { hit: Hit }) {
+function RecordRow({ hit, grouped = false }: { hit: Hit; grouped?: boolean }) {
   const r = hit.row
+  const date = dateLabel(r.incorporated)
   const [Status, tone] = statusInfo[r.status]
   return (
     <li className="record">
       <div className="identity">
-        <CompanyIcon name={r.name} />
         <div>
-          <h3>{highlight(hit, 'name')}</h3>
+          {!grouped && <h3>{highlight(hit, 'name')}</h3>}
           <div className="cin">
             <span>{highlight(hit, 'company_number')}</span>
             <CopyButton cin={r.company_number} />
@@ -238,7 +211,10 @@ function RecordRow({ hit }: { hit: Hit }) {
       </div>
       <div className="datum">
         <span>Incorporated</span>
-        <time dateTime={r.incorporated}>{dateLabel(r.incorporated)}</time>
+        <time dateTime={r.incorporated}>
+          {date.slice(0, -4)}
+          <strong>{date.slice(-4)}</strong>
+        </time>
       </div>
       <div className="datum">
         <span>Paid-up capital</span>
@@ -246,6 +222,45 @@ function RecordRow({ hit }: { hit: Hit }) {
       </div>
     </li>
   )
+}
+
+// Keep the first occurrence of each registered name in result order.
+// Batch by company, so loading more can extend a group without duplicating it.
+function CompanyGroups({ hits, limit }: { hits: Hit[]; limit: number }) {
+  const groups = new Map<string, Hit[]>()
+  for (const hit of hits) {
+    const group = groups.get(hit.row.name)
+    if (group) group.push(hit)
+    else groups.set(hit.row.name, [hit])
+  }
+  const items = []
+  let remaining = limit
+  for (const [name, group] of groups) {
+    if (remaining <= 0) break
+    const shown = group.slice(0, remaining)
+    remaining -= shown.length
+    if (group.length === 1) {
+      items.push(<RecordRow hit={group[0]} key={name} />)
+      continue
+    }
+    items.push(
+      <li key={name} className="namesakes">
+        <div className="group-title">
+          <h3>{highlight(group[0], 'name')}</h3>
+          <span>
+            {shown.length < group.length && shown.length + ' of '}
+            {countLabel(group.length)}
+          </span>
+        </div>
+        <ul aria-label={name}>
+          {shown.map((hit) => (
+            <RecordRow key={hit.row.company_number} hit={hit} grouped />
+          ))}
+        </ul>
+      </li>,
+    )
+  }
+  return <ul>{items}</ul>
 }
 
 type Update = (change: Partial<Params>, push?: boolean) => void
@@ -308,7 +323,6 @@ function Results({
   useEffect(() => setLimit(batch), [q, state, status])
   const n = visible.length
   const ignored = hits[0]?.ignored
-  const twins = q.trim() && new Set(visible.map((hit) => hit.row.name)).size < n
   const reset = () => update({ state: '', status: '' }, true)
   return (
     <section aria-label="Company results">
@@ -341,12 +355,6 @@ function Results({
       )}
       {n ? (
         <>
-          {twins && (
-            <p className="hint">
-              <Info size={16} />
-              Some companies share a name. Compare their company numbers and incorporation dates.
-            </p>
-          )}
           <div className="directory">
             <div className="columns" aria-hidden="true">
               <span>Company name</span>
@@ -355,11 +363,7 @@ function Results({
               <span>Incorporated</span>
               <span>Paid-up capital</span>
             </div>
-            <ul>
-              {visible.slice(0, limit).map((hit) => (
-                <RecordRow key={hit.row.company_number} hit={hit} />
-              ))}
-            </ul>
+            <CompanyGroups hits={visible} limit={limit} />
           </div>
           <div className="more">
             <span aria-live="polite">
@@ -467,9 +471,8 @@ function App() {
   return (
     <>
       <Header showShare={started && !tooLong} />
-      <main className="wrap">
+      <main className={started ? 'wrap searching' : 'wrap'}>
         <section className="intro">
-          <Skyline />
           <h1>Find a company</h1>
           <p>Search by current name, former name or company number (CIN).</p>
         </section>

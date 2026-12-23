@@ -16,7 +16,7 @@ Use Node 24 and npm. From the repository root run `npm ci`, then `npm run dev`.
 
 ## Using the directory
 
-Choose an example or type a query. The filters show counts given the other filter. **Browse all** opens the directory in CSV order, 20 rows at a time. **Share search** copies a link with the query and filters. The query can appear in browser history and hosting logs when opening a shared link.
+Choose an example or type a query. The filters show counts given the other filter. **Browse all** opens the directory 20 records at a time. Identical registered names are grouped in order of first appearance. **Share search** copies a link with the query and filters. The query can appear in browser history and hosting logs when opening a shared link.
 
 ## How matching works
 
