@@ -184,6 +184,14 @@ test('two complete records fit on a small phone, including a shared name', async
         .evaluate((el) => el.clientHeight),
     ).toBeGreaterThanOrEqual(44)
   }
+  const filter = page.getByRole('button', { name: 'Filter by Gujarat' })
+  expect(
+    await filter.evaluate((el) => {
+      const hint = el.closest('.hint')!.getBoundingClientRect()
+      const box = el.getBoundingClientRect()
+      return box.top >= hint.top && box.bottom <= hint.bottom
+    }),
+  ).toBe(true)
   await page.goto('/?q=Parvatiya+Trading&state=Karnataka')
   await expect(page.locator('.namesakes .record')).toHaveCount(2)
   await expect(page.locator('.namesakes h3')).toHaveCount(1)

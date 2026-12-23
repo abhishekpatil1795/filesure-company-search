@@ -523,7 +523,7 @@ footer {
     gap: 8px;
     flex-wrap: wrap;
   }
-  .reset {
+  .toolbar .reset {
     position: absolute;
     right: 0;
     top: -5px;
