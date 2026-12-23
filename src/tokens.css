@@ -1,0 +1,41 @@
+/* Hallmark v2 · FileSure · modern-minimal · registry · manual */
+/* Critique: make the number as easy to compare as the name. */
+@font-face {
+  font-family: Geist;
+  src: url('@fontsource-variable/geist/files/geist-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root {
+  --font: Geist, Arial, sans-serif;
+  --mono: ui-monospace, 'Liberation Mono', monospace;
+  --canvas: #f8f9fc;
+  --paper: #fff;
+  --ink: #17182e;
+  --body: #323649;
+  --muted: #60657a;
+  --border: #e0e2eb;
+  --thin: #e9eaf1;
+  --accent: #7041bc;
+  --strong: #5b309e;
+  --soft: #f0eafa;
+  --ring: #e8e0fa;
+  --accent-line: #9874da;
+  --shadow: 0 2px 5px #26204d09;
+  --popup: 0 10px 38px #2c185327;
+  --green: #126448;
+  --mint: #e5f6ee;
+  --red: #aa353e;
+  --rose: #ffeded;
+  --orange: #8e500d;
+  --amber: #fff2db;
+  --blue: #2a58a4;
+  --sky: #eaf1ff;
+  --mark: #fff0ad;
+  --overlay: #17143066;
+  --art: #a491d2;
+  --pale: #eae5fa;
+  --light: #f4f2fd;
+  --max: 1140px;
+  --corner: 12px;
+}
