@@ -156,7 +156,7 @@ h1 {
 }
 form {
   padding: 8px 8px 8px 21px;
-  background: var(--paper);
+  background: #ffdddd;
   border: 1px solid var(--border);
   border-radius: var(--corner);
   gap: 14px;
@@ -178,7 +178,7 @@ input::placeholder {
   color: var(--muted);
 }
 .primary {
-  background: var(--accent);
+  background: #dc2626;
   color: var(--paper);
   height: 44px;
   padding: 0 30px;
@@ -186,7 +186,7 @@ input::placeholder {
   font-weight: 580;
 }
 .primary:hover {
-  background: var(--strong);
+  background: #b91c1c;
   color: var(--paper);
 }
 .clear {
